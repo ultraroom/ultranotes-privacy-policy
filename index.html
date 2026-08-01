@@ -177,11 +177,12 @@
   <header class="hero">
     <span class="eyebrow">Privacy Policy</span>
     <h1>Ultra Notes</h1>
-    <p class="meta">Package: <code>com.ultranotes.app</code> &nbsp;·&nbsp; Effective date: 16 July 2026 &nbsp;·&nbsp; Last updated: 16 July 2026</p>
+    <p class="meta">Package: <code>com.ultranotes.app</code> &nbsp;·&nbsp; Effective date: 16 July 2026 &nbsp;·&nbsp; Last updated: 2 August 2026</p>
     <p class="lede">
       Ultra Notes is built around one idea: your notes belong on your device, not on someone else's server.
-      This page explains, in plain terms, exactly what stays on your phone, what you can optionally send
-      to your own Google Drive, and what — if anything — reaches us. Short version: nothing reaches us.
+      This page explains, in plain terms, what stays on your phone, what leaves it and when, and what —
+      if anything — reaches us. Short version: nothing reaches us. One feature, voice dictation, does send
+      audio to your device's own speech service, and that is spelled out in full below rather than buried.
     </p>
   </header>
 
@@ -193,9 +194,15 @@
       <li><a href="#locked-notes">Locked notes &amp; encryption</a></li>
       <li><a href="#local-backup">Local backup &amp; restore</a></li>
       <li><a href="#drive-backup">Google Drive backup (optional)</a></li>
+      <li><a href="#voice">Voice notes &amp; dictation</a></li>
+      <li><a href="#scan">Scanning text from images</a></li>
+      <li><a href="#reminders">Reminders &amp; notifications</a></li>
       <li><a href="#biometric">Biometric unlock</a></li>
       <li><a href="#link-preview">Link previews</a></li>
-      <li><a href="#sharing">Sharing notes</a></li>
+      <li><a href="#sharing">Sharing &amp; exporting notes</a></li>
+      <li><a href="#widget">Home screen widget</a></li>
+      <li><a href="#purchases">Ultra Notes Pro purchases</a></li>
+      <li><a href="#permissions">Permissions we request</a></li>
       <li><a href="#not-collected">What we don't do</a></li>
       <li><a href="#children">Children's privacy</a></li>
       <li><a href="#your-choices">Your choices &amp; data deletion</a></li>
@@ -208,13 +215,15 @@
     <h2><span class="num">01</span>Summary</h2>
     <p>Ultra Notes does not require an account, does not run ads, does not use analytics or tracking
       SDKs, and does not have a server of ours that your notes pass through. Everything you write is
-      stored locally on your device in an encrypted-when-locked database. Two features are the only
-      ones that ever touch a network:</p>
+      stored locally on your device in an encrypted-when-locked database. These are the only features
+      that ever touch a network:</p>
     <ul>
+      <li><strong>Voice notes and dictation</strong> — audio is sent to your device's speech recognition
+        service to be transcribed. This is the one feature that is not processed entirely on your device.</li>
       <li><strong>Link previews</strong> — fetches a thumbnail directly from a website you paste, if enabled.</li>
       <li><strong>Google Drive backup</strong> — only if you explicitly connect your Google account, storing a copy of your notes in a private folder in your own Drive.</li>
     </ul>
-    <p>Neither of these sends anything to us. The rest of this page covers each part of the app in detail.</p>
+    <p>None of these send anything to us. The rest of this page covers each part of the app in detail.</p>
   </section>
 
   <section id="local-data">
@@ -240,13 +249,13 @@
       alike — the passphrase never leaves your device to make this possible.</p>
   </section>
 
-  <!-- <section id="local-backup">
+  <section id="local-backup">
     <h2><span class="num">04</span>Local backup &amp; restore</h2>
     <p>You can export your notes to a JSON file and restore from one, using Android's standard file
       picker. You choose exactly where that file is saved — a folder, cloud storage app, USB drive,
       wherever you pick. We have no access to this file and no visibility into whether or where you
       created one.</p>
-  </section> -->
+  </section>
 
   <section id="drive-backup">
     <h2><span class="num">05</span>Google Drive backup (optional)</h2>
@@ -268,15 +277,67 @@
       <a class="link" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</p>
   </section>
 
+
+  <section id="voice">
+    <h2><span class="num">06</span>Voice notes &amp; dictation</h2>
+    <div class="callout">
+      <strong>This is the one feature that does not stay on your device.</strong> When you dictate,
+      your speech is passed to your device's speech recognition service, which generally sends the
+      audio over the internet to transcribe it. If that matters to you, simply don't use dictation —
+      every other feature in Ultra Notes works without a network.
+    </div>
+    <p>Dictation is available from the microphone in a note, or by choosing "Voice note" from the +
+      button. While it is running, the app shows on screen that transcription is happening over the
+      internet, so you are never dictating without knowing where the audio goes.</p>
+    <ul>
+      <li><strong>Who processes it:</strong> your device's speech recognition service — on most
+        Android phones this is provided by Google. Their handling of that audio is governed by the
+        <a class="link" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>,
+        not by this one.</li>
+      <li><strong>What we receive:</strong> nothing. The audio goes from your device to that service
+        directly; it does not pass through any server of ours.</li>
+      <li><strong>What is saved:</strong> only the transcribed text, placed into your note. No audio
+        recording is created, kept, or stored by Ultra Notes at any point.</li>
+      <li><strong>When the microphone is active:</strong> only while you are actively dictating, and
+        it stops when you press Stop, Done or Cancel, or leave the note.</li>
+    </ul>
+    <p>Android does not currently offer offline speech recognition for Indian languages, which is why
+      Ultra Notes does not present an "offline dictation" option — we would rather state the limitation
+      plainly than offer a setting that quietly fails.</p>
+  </section>
+
+  <section id="scan">
+    <h2><span class="num">07</span>Scanning text from images</h2>
+    <p>"Scan text" turns a photo into an editable note. You can take a photo or pick an existing image.</p>
+    <ul>
+      <li><strong>Recognition is entirely on-device.</strong> Text is extracted using an offline
+        recognition model bundled inside the app. The image is never uploaded and no network
+        connection is used or required.</li>
+      <li><strong>Photos you take</strong> for scanning are written to the app's private temporary
+        storage so they can be processed, and are not added to your gallery.</li>
+      <li><strong>Choosing an existing image</strong> uses Android's system photo picker, so the app
+        only ever receives the single image you select — it has no access to the rest of your photos.</li>
+      <li>Only the recognised text is saved into your note. The image itself is not stored in the note.</li>
+    </ul>
+  </section>
+
+  <section id="reminders">
+    <h2><span class="num">08</span>Reminders &amp; notifications</h2>
+    <p>You can set a reminder on any note. Reminders are scheduled entirely by Android on your device;
+      nothing about them is sent anywhere. The notification shows the note's title so you know which
+      note it refers to. Ultra Notes also re-schedules pending reminders after your phone restarts,
+      which is the only reason it asks to run at startup.</p>
+  </section>
+
   <section id="biometric">
-    <h2><span class="num">06</span>Biometric unlock</h2>
+    <h2><span class="num">09</span>Biometric unlock</h2>
     <p>If you enable fingerprint or face unlock for the app, this is handled entirely by Android's own
       BiometricPrompt system. Ultra Notes never receives, sees, or stores your fingerprint or face data
       — your device's operating system verifies your identity and simply tells the app "yes" or "no."</p>
   </section>
 
   <section id="link-preview">
-    <h2><span class="num">07</span>Link previews</h2>
+    <h2><span class="num">10</span>Link previews</h2>
     <p>When rich link previews are enabled (on by default, toggle in Settings) and a note contains a
       web link, Ultra Notes fetches a preview image directly from that website to display it. This means
       the linked website receives a request from your device — revealing that URL and your device's IP
@@ -286,57 +347,100 @@
   </section>
 
   <section id="sharing">
-    <h2><span class="num">08</span>Sharing notes</h2>
-    <p>The share button hands a note's text to Android's standard share sheet, so you can send it via
-      whichever app you choose — Messages, email, WhatsApp, and so on. This only happens when you tap
-      it, and the note content goes only to the app/contact you select — never through us.</p>
+    <h2><span class="num">11</span>Sharing &amp; exporting notes</h2>
+    <p>The share menu hands a note to Android's standard share sheet, so you can send it via whichever
+      app you choose — Messages, email, WhatsApp, and so on. You can share a note as plain text, or
+      export it as a Markdown or PDF file.</p>
+    <p>Exported files are written to the app's private temporary storage and then handed to the app you
+      pick, using Android's secure file-sharing mechanism. Nothing is uploaded, and the note content
+      goes only to the app or contact you select — never through us.</p>
+  </section>
+
+
+  <section id="widget">
+    <h2><span class="num">12</span>Home screen widget</h2>
+    <p>The optional widget shows your pinned notes (or your most recent ones) on your home screen. It
+      reads the same local database as the app and sends nothing anywhere. Bear in mind that anything
+      shown on a home screen is visible to anyone who can see your screen; locked notes never show
+      their contents in the widget.</p>
+  </section>
+
+  <section id="purchases">
+    <h2><span class="num">13</span>Ultra Notes Pro purchases</h2>
+    <p>Ultra Notes Pro is a one-time purchase handled entirely by Google Play Billing. We never see or
+      receive your payment details — no card numbers, no billing address, nothing. Google processes the
+      payment and simply tells the app whether the purchase is active, which the app stores locally so
+      your Pro features work offline.</p>
+    <p>Google's handling of purchase data is governed by the
+      <a class="link" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.
+      Purchases are tied to your Google account, so restoring them on a new device requires nothing
+      from us.</p>
+  </section>
+
+  <section id="permissions">
+    <h2><span class="num">14</span>Permissions we request</h2>
+    <table>
+      <tr><th>Permission</th><th>Why, and when it's used</th></tr>
+      <tr><td>Microphone <em>(optional)</em></td><td>Only while you are actively dictating a voice note. Audio goes to your device's speech service for transcription; only the text is saved. See section 06.</td></tr>
+      <tr><td>Camera <em>(optional)</em></td><td>Only when you choose "Take a photo" to scan text from an image. Processed on-device; never uploaded. Ultra Notes never opens the camera on its own.</td></tr>
+      <tr><td>Notifications</td><td>To deliver the reminders you set on your notes. Nothing else is sent to your notification shade.</td></tr>
+      <tr><td>Biometrics</td><td>Only to unlock the app when you turn on app lock. Handled by Android; the app never sees your fingerprint or face data.</td></tr>
+      <tr><td>Internet</td><td>Used only by the optional features described above: voice dictation, link previews, and Google Drive backup. Turn those off and the app makes no network requests.</td></tr>
+      <tr><td>Run at startup</td><td>To re-schedule your reminders after the phone restarts, so a reminder set before a reboot still arrives.</td></tr>
+    </table>
   </section>
 
   <section id="not-collected">
-    <h2><span class="num">09</span>What we don't do</h2>
+    <h2><span class="num">15</span>What we don't do</h2>
     <ul>
       <li>No account or sign-up is required to use the app.</li>
       <li>No advertising or ad networks.</li>
       <li>No analytics or usage-tracking SDKs.</li>
       <li>No crash-reporting services that transmit device or usage data off-device.</li>
+      <li>No audio recordings are created or kept, even when you dictate.</li>
+      <li>No images are uploaded when you scan text — recognition happens on your device.</li>
       <li>We do not sell or share your data with advertisers or data brokers, because we don't collect it in the first place.</li>
     </ul>
   </section>
 
   <section id="children">
-    <h2><span class="num">10</span>Children's privacy</h2>
+    <h2><span class="num">16</span>Children's privacy</h2>
     <p>Ultra Notes is not directed at children under 13, and we do not knowingly collect personal
       information from children. Since the app itself collects nothing from any user, this applies
       equally across all ages.</p>
   </section>
 
   <section id="your-choices">
-    <h2><span class="num">11</span>Your choices &amp; data deletion</h2>
+    <h2><span class="num">17</span>Your choices &amp; data deletion</h2>
     <ul>
       <li><strong>Delete everything locally:</strong> uninstall the app, or clear individual notes from within it.</li>
       <li><strong>Delete your Drive backup:</strong> remove the backup file from Google Drive's storage management, or revoke Ultra Notes' access from your Google Account permissions page.</li>
       <li><strong>Delete a local backup file:</strong> it's a plain file you saved yourself — delete it the same way you'd delete any file on your device or cloud storage.</li>
+      <li><strong>Delete exported files:</strong> Markdown and PDF exports are ordinary files wherever you sent or saved them; delete them as you would any other file.</li>
+      <li><strong>Revoke a permission:</strong> microphone and camera access can be withdrawn at any time in Android's app settings. Dictation and scanning stop working; nothing else is affected.</li>
     </ul>
     <p>Because we never receive your data, there is nothing on our end to request deletion of — deleting
       it on your device and in your own Drive/backup locations removes it completely.</p>
   </section>
 
   <section id="changes">
-    <h2><span class="num">12</span>Changes to this policy</h2>
+    <h2><span class="num">18</span>Changes to this policy</h2>
     <p>If this policy changes, the "Last updated" date at the top of this page will change accordingly.
       Material changes affecting how any data is handled will also be noted in the app's release notes.</p>
   </section>
 
   <section id="contact">
-    <h2><span class="num">13</span>Contact us</h2>
+    <h2><span class="num">19</span>Contact us</h2>
     <p>Questions about this policy or how Ultra Notes handles data can be sent to:</p>
     <p><a class="link" href="mailto:ultraroomdevs@gmail.com">[email protected]</a></p>
   </section>
 
   <footer>
-    Ultra Notes — a private, on-device notes app. This page is provided to satisfy Google Play's
-    Data Safety and privacy policy requirements and describes the app's data handling as of the
-    effective date above.
+    Ultra Notes — a notes app that keeps your notes on your device. This page is provided to satisfy
+    Google Play's Data Safety and privacy policy requirements, and describes the app's data handling
+    as of the last-updated date above. Where a feature relies on a service outside the app — your
+    device's speech recognition service, Google Drive, or Google Play Billing — that is stated
+    explicitly in the relevant section rather than left to inference.
   </footer>
 
 </div>

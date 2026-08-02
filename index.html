@@ -192,6 +192,7 @@
       <li><a href="#summary">Summary</a></li>
       <li><a href="#local-data">Data stored on your device</a></li>
       <li><a href="#locked-notes">Locked notes &amp; encryption</a></li>
+      <li><a href="#android-backup">Android's own backup</a></li>
       <li><a href="#local-backup">Local backup &amp; restore</a></li>
       <li><a href="#drive-backup">Google Drive backup (optional)</a></li>
       <li><a href="#voice">Voice notes &amp; dictation</a></li>
@@ -201,6 +202,7 @@
       <li><a href="#link-preview">Link previews</a></li>
       <li><a href="#sharing">Sharing &amp; exporting notes</a></li>
       <li><a href="#widget">Home screen widget</a></li>
+      <li><a href="#trial">Free trial &amp; device identifier</a></li>
       <li><a href="#purchases">Ultra Notes Pro purchases</a></li>
       <li><a href="#permissions">Permissions we request</a></li>
       <li><a href="#not-collected">What we don't do</a></li>
@@ -223,7 +225,9 @@
       <li><strong>Link previews</strong> — fetches a thumbnail directly from a website you paste, if enabled.</li>
       <li><strong>Google Drive backup</strong> — only if you explicitly connect your Google account, storing a copy of your notes in a private folder in your own Drive.</li>
     </ul>
-    <p>None of these send anything to us. The rest of this page covers each part of the app in detail.</p>
+    <p>None of these send anything to us. Android's own backup service is also restricted so that it
+      carries your settings but never your notes — see section 05. The rest of this page covers each
+      part of the app in detail.</p>
   </section>
 
   <section id="local-data">
@@ -235,6 +239,11 @@
       <li>Is not visible to us in any form, aggregated or otherwise.</li>
       <li>Stays on the device until you delete it, back it up yourself, or uninstall the app.</li>
     </ul>
+    <p>Two smaller things are also kept locally and never sent anywhere: any note templates you
+      write yourself, and a short technical log used to diagnose problems with dictation. That log
+      records only which step the app reached and any error message — never the contents of a note
+      and never anything you dictated. It is capped in size and can be cleared by clearing the
+      app's data.</p>
   </section>
 
   <section id="locked-notes">
@@ -249,8 +258,36 @@
       alike — the passphrase never leaves your device to make this possible.</p>
   </section>
 
+  <section id="android-backup">
+    <h2><span class="num">04</span>Android's own backup</h2>
+    <p>Android backs up app data to your Google account by default. Ultra Notes deliberately
+      restricts what that can include.</p>
+    <table>
+      <tr><th>Included</th><th>Excluded</th></tr>
+      <tr>
+        <td>App settings only — your theme and preferences, any note templates you have written,
+          and the trial start date. This is why reinstalling on the same device keeps your setup
+          and resumes an existing trial rather than starting a new one.</td>
+        <td><strong>Your notes</strong>, which are never handed to Android's backup service and so
+          are never uploaded by the platform. <strong>App lock</strong> is also excluded: it is
+          tied to the biometrics enrolled on one specific device, so it is never carried onto
+          another and is always off again after a reinstall until you switch it back on.</td>
+      </tr>
+    </table>
+    <p>This is a deliberate restriction rather than the Android default. The app tells you your
+      notes stay on your device unless you choose to back them up, and letting the platform
+      quietly upload the notes database would make that untrue — however well encrypted it is.
+      Restoring notes stays something you do on purpose, using local backup or Google Drive
+      backup below.</p>
+    <div class="callout">
+      <strong>One consequence worth knowing:</strong> because your notes are excluded, uninstalling
+      the app deletes them. If you want them back afterwards, make a backup first — either to a
+      file or to your own Google Drive.
+    </div>
+  </section>
+
   <section id="local-backup">
-    <h2><span class="num">04</span>Local backup &amp; restore</h2>
+    <h2><span class="num">05</span>Local backup &amp; restore</h2>
     <p>You can export your notes to a JSON file and restore from one, using Android's standard file
       picker. You choose exactly where that file is saved — a folder, cloud storage app, USB drive,
       wherever you pick. We have no access to this file and no visibility into whether or where you
@@ -258,7 +295,7 @@
   </section>
 
   <section id="drive-backup">
-    <h2><span class="num">05</span>Google Drive backup (optional)</h2>
+    <h2><span class="num">06</span>Google Drive backup (optional)</h2>
     <p>Ultra Notes can back up your notes to a private, hidden folder in your own Google Drive, called
       the <em>App Data folder</em>. This feature is entirely optional and only activates when you tap
       "Back Up to Drive" or turn on scheduled auto-backup in Settings.</p>
@@ -279,7 +316,7 @@
 
 
   <section id="voice">
-    <h2><span class="num">06</span>Voice notes &amp; dictation</h2>
+    <h2><span class="num">07</span>Voice notes &amp; dictation</h2>
     <div class="callout">
       <strong>This is the one feature that does not stay on your device.</strong> When you dictate,
       your speech is passed to your device's speech recognition service, which generally sends the
@@ -307,7 +344,7 @@
   </section>
 
   <section id="scan">
-    <h2><span class="num">07</span>Scanning text from images</h2>
+    <h2><span class="num">08</span>Scanning text from images</h2>
     <p>"Scan text" turns a photo into an editable note. You can take a photo or pick an existing image.</p>
     <ul>
       <li><strong>Recognition is entirely on-device.</strong> Text is extracted using an offline
@@ -322,7 +359,7 @@
   </section>
 
   <section id="reminders">
-    <h2><span class="num">08</span>Reminders &amp; notifications</h2>
+    <h2><span class="num">09</span>Reminders &amp; notifications</h2>
     <p>You can set a reminder on any note. Reminders are scheduled entirely by Android on your device;
       nothing about them is sent anywhere. The notification shows the note's title so you know which
       note it refers to. Ultra Notes also re-schedules pending reminders after your phone restarts,
@@ -330,14 +367,14 @@
   </section>
 
   <section id="biometric">
-    <h2><span class="num">09</span>Biometric unlock</h2>
+    <h2><span class="num">10</span>Biometric unlock</h2>
     <p>If you enable fingerprint or face unlock for the app, this is handled entirely by Android's own
       BiometricPrompt system. Ultra Notes never receives, sees, or stores your fingerprint or face data
       — your device's operating system verifies your identity and simply tells the app "yes" or "no."</p>
   </section>
 
   <section id="link-preview">
-    <h2><span class="num">10</span>Link previews</h2>
+    <h2><span class="num">11</span>Link previews</h2>
     <p>When rich link previews are enabled (on by default, toggle in Settings) and a note contains a
       web link, Ultra Notes fetches a preview image directly from that website to display it. This means
       the linked website receives a request from your device — revealing that URL and your device's IP
@@ -347,10 +384,11 @@
   </section>
 
   <section id="sharing">
-    <h2><span class="num">11</span>Sharing &amp; exporting notes</h2>
+    <h2><span class="num">12</span>Sharing &amp; exporting notes</h2>
     <p>The share menu hands a note to Android's standard share sheet, so you can send it via whichever
-      app you choose — Messages, email, WhatsApp, and so on. You can share a note as plain text, or
-      export it as a Markdown or PDF file.</p>
+      app you choose — Messages, email, WhatsApp, and so on. You can share a note as plain text or
+      export it as a Markdown file, both free; PDF export is part of Pro. Getting your notes out of
+      the app in a readable form is never something you have to pay for.</p>
     <p>Exported files are written to the app's private temporary storage and then handed to the app you
       pick, using Android's secure file-sharing mechanism. Nothing is uploaded, and the note content
       goes only to the app or contact you select — never through us.</p>
@@ -358,15 +396,34 @@
 
 
   <section id="widget">
-    <h2><span class="num">12</span>Home screen widget</h2>
-    <p>The optional widget shows your pinned notes (or your most recent ones) on your home screen. It
-      reads the same local database as the app and sends nothing anywhere. Bear in mind that anything
-      shown on a home screen is visible to anyone who can see your screen; locked notes never show
-      their contents in the widget.</p>
+    <h2><span class="num">13</span>Home screen widget</h2>
+    <p>Ultra Notes offers two optional home screen widgets: one showing your pinned notes (or your
+      most recent ones), and one showing a single note you choose when you place it. Both read the
+      same local database as the app and send nothing anywhere; the note you pick for the single
+      note widget is remembered on your device only.</p>
+    <p>Bear in mind that anything shown on a home screen is visible to anyone who can see your
+      screen. Locked notes never show their contents in either widget — they display only the
+      word "Locked".</p>
+  </section>
+
+  <section id="trial">
+    <h2><span class="num">14</span>Free trial &amp; the device identifier</h2>
+    <p>Some features can be tried free for a week before they become part of Ultra Notes Pro. So
+      that a trial can't simply be restarted by reinstalling the app, the app records when the
+      trial began together with a device identifier.</p>
+    <table>
+      <tr><th>What's used</th><th>Detail</th></tr>
+      <tr><td>The identifier</td><td>Android's <code>ANDROID_ID</code>. It is generated by the operating system, is unique to this app's signing key on this device, and cannot be used to identify you or to link you across other apps. It requires no permission.</td></tr>
+      <tr><td>Where it's kept</td><td>In Ultra Notes' own settings on your device, alongside the trial start date. It is never transmitted anywhere.</td></tr>
+      <tr><td>What we deliberately don't use</td><td>Your Google account, email address, phone number, advertising ID, or any hardware serial. Reading your account would require a permission we are not willing to ask for.</td></tr>
+      <tr><td>Backups</td><td>Android's own Auto Backup may include these settings, so reinstalling on the same device resumes the same trial rather than starting a new one. This is handled by Android against your Google account; we never see it.</td></tr>
+    </table>
+    <p>No payment details are involved in the trial, nothing is charged when it ends, and your notes
+      are unaffected either way.</p>
   </section>
 
   <section id="purchases">
-    <h2><span class="num">13</span>Ultra Notes Pro purchases</h2>
+    <h2><span class="num">15</span>Ultra Notes Pro purchases</h2>
     <p>Ultra Notes Pro is a one-time purchase handled entirely by Google Play Billing. We never see or
       receive your payment details — no card numbers, no billing address, nothing. Google processes the
       payment and simply tells the app whether the purchase is active, which the app stores locally so
@@ -378,7 +435,7 @@
   </section>
 
   <section id="permissions">
-    <h2><span class="num">14</span>Permissions we request</h2>
+    <h2><span class="num">16</span>Permissions we request</h2>
     <table>
       <tr><th>Permission</th><th>Why, and when it's used</th></tr>
       <tr><td>Microphone <em>(optional)</em></td><td>Only while you are actively dictating a voice note. Audio goes to your device's speech service for transcription; only the text is saved. See section 06.</td></tr>
@@ -391,7 +448,7 @@
   </section>
 
   <section id="not-collected">
-    <h2><span class="num">15</span>What we don't do</h2>
+    <h2><span class="num">17</span>What we don't do</h2>
     <ul>
       <li>No account or sign-up is required to use the app.</li>
       <li>No advertising or ad networks.</li>
@@ -404,19 +461,20 @@
   </section>
 
   <section id="children">
-    <h2><span class="num">16</span>Children's privacy</h2>
+    <h2><span class="num">18</span>Children's privacy</h2>
     <p>Ultra Notes is not directed at children under 13, and we do not knowingly collect personal
       information from children. Since the app itself collects nothing from any user, this applies
       equally across all ages.</p>
   </section>
 
   <section id="your-choices">
-    <h2><span class="num">17</span>Your choices &amp; data deletion</h2>
+    <h2><span class="num">19</span>Your choices &amp; data deletion</h2>
     <ul>
       <li><strong>Delete everything locally:</strong> uninstall the app, or clear individual notes from within it.</li>
       <li><strong>Delete your Drive backup:</strong> remove the backup file from Google Drive's storage management, or revoke Ultra Notes' access from your Google Account permissions page.</li>
       <li><strong>Delete a local backup file:</strong> it's a plain file you saved yourself — delete it the same way you'd delete any file on your device or cloud storage.</li>
       <li><strong>Delete exported files:</strong> Markdown and PDF exports are ordinary files wherever you sent or saved them; delete them as you would any other file.</li>
+      <li><strong>Delete templates or the diagnostic log:</strong> delete individual templates from the Templates screen; clearing the app's data removes the log along with everything else stored locally.</li>
       <li><strong>Revoke a permission:</strong> microphone and camera access can be withdrawn at any time in Android's app settings. Dictation and scanning stop working; nothing else is affected.</li>
     </ul>
     <p>Because we never receive your data, there is nothing on our end to request deletion of — deleting
@@ -424,13 +482,13 @@
   </section>
 
   <section id="changes">
-    <h2><span class="num">18</span>Changes to this policy</h2>
+    <h2><span class="num">20</span>Changes to this policy</h2>
     <p>If this policy changes, the "Last updated" date at the top of this page will change accordingly.
       Material changes affecting how any data is handled will also be noted in the app's release notes.</p>
   </section>
 
   <section id="contact">
-    <h2><span class="num">19</span>Contact us</h2>
+    <h2><span class="num">21</span>Contact us</h2>
     <p>Questions about this policy or how Ultra Notes handles data can be sent to:</p>
     <p><a class="link" href="mailto:ultraroomdevs@gmail.com">[email protected]</a></p>
   </section>

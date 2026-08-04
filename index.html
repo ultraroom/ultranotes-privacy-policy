@@ -181,8 +181,10 @@
     <p class="lede">
       Ultra Notes is built around one idea: your notes belong on your device, not on someone else's server.
       This page explains, in plain terms, what stays on your phone, what leaves it and when, and what —
-      if anything — reaches us. Short version: nothing reaches us. One feature, voice dictation, does send
-      audio to your device's own speech service, and that is spelled out in full below rather than buried.
+      if anything — reaches us. Short version: nothing reaches us. One feature, voice dictation, passes
+      audio to your device's own speech service &mdash; on the phone where your device supports the
+      language, over the internet where it does not &mdash; and that is spelled out in full below
+      rather than buried.
     </p>
   </header>
 
@@ -221,7 +223,7 @@
       stored locally on your device in an encrypted-when-locked database. These are the only features
       that ever touch a network:</p>
     <ul>
-      <li><strong>Voice notes and dictation</strong> — audio is sent to your device's speech recognition
+      <li><strong>Voice notes and dictation</strong> — audio may be sent to your device's speech recognition
         service to be transcribed. This is the one feature that is not processed entirely on your device.</li>
       <li><strong>Link previews</strong> — fetches a thumbnail directly from a website you paste, if enabled.</li>
       <li><strong>Google Drive backup</strong> — only if you explicitly connect your Google account, storing a copy of your notes in a private folder in your own Drive.</li>
@@ -319,29 +321,41 @@
   <section id="voice">
     <h2><span class="num">07</span>Voice notes &amp; dictation</h2>
     <div class="callout">
-      <strong>This is the one feature that does not stay on your device.</strong> When you dictate,
-      your speech is passed to your device's speech recognition service, which generally sends the
-      audio over the internet to transcribe it. If that matters to you, simply don't use dictation —
-      every other feature in Ultra Notes works without a network.
+      <strong>This is the one feature whose audio can leave your device.</strong> When you dictate,
+      your speech is passed to your device's speech recognition service. Where your device has the
+      language installed locally, that service transcribes on the phone and nothing is sent anywhere.
+      Where it does not, the service sends the audio over the internet to transcribe it. The app tells
+      you which is happening, on screen, while you dictate. If it matters to you, dictate only when it
+      says on device — or don't use dictation at all; every other feature works without a network.
     </div>
     <p>Dictation is available from the microphone in a note, or by choosing "Voice note" from the +
-      button. While it is running, the app shows on screen that transcription is happening over the
-      internet, so you are never dictating without knowing where the audio goes.</p>
+      button. While it is running, the bar above the keyboard reads either
+      <em>Listening (on device)</em> or <em>Listening (online)</em>, and it changes the moment the
+      service switches between them &mdash; including part-way through a recording. You are never
+      dictating without knowing where the audio goes.</p>
     <ul>
       <li><strong>Who processes it:</strong> your device's speech recognition service — on most
-        Android phones this is provided by Google. Their handling of that audio is governed by the
+        Android phones this is provided by Google. When it runs on the phone, the audio never leaves
+        it. When it runs online, Google's handling of that audio is governed by the
         <a class="link" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>,
         not by this one.</li>
       <li><strong>What we receive:</strong> nothing. The audio goes from your device to that service
         directly; it does not pass through any server of ours.</li>
       <li><strong>What is saved:</strong> only the transcribed text, placed into your note. No audio
         recording is created, kept, or stored by Ultra Notes at any point.</li>
-      <li><strong>When the microphone is active:</strong> only while you are actively dictating, and
-        it stops when you press Stop, Done or Cancel, or leave the note.</li>
+      <li><strong>When the microphone is active:</strong> only while you are actively dictating. A
+        pause in speech does not end the recording — only you do, by pressing Stop, Done or Cancel,
+        or by leaving or backgrounding the app.</li>
     </ul>
-    <p>Android does not currently offer offline speech recognition for Indian languages, which is why
-      Ultra Notes does not present an "offline dictation" option — we would rather state the limitation
-      plainly than offer a setting that quietly fails.</p>
+    <p>Which languages your device can transcribe on the phone is decided by the device, not by
+      Ultra Notes: it depends on which speech models are installed, which varies by manufacturer,
+      Android version and the languages you have added. Ultra Notes does not present an
+      "offline dictation" switch, because it cannot make a language work offline that your device
+      does not support — it reports what is actually happening instead.</p>
+    <p>While you are dictating, Ultra Notes puts the phone into vibrate so that alerts do not
+      interrupt the recording, and requests audio focus so that anything playing pauses. Both are
+      restored as soon as dictation ends. Nothing about this is sent anywhere; it is a local setting
+      change, and it is undone even if the app is closed or stopped mid&#8209;recording.</p>
   </section>
 
   <section id="scan">
@@ -439,11 +453,11 @@
     <h2><span class="num">16</span>Permissions we request</h2>
     <table>
       <tr><th>Permission</th><th>Why, and when it's used</th></tr>
-      <tr><td>Microphone <em>(optional)</em></td><td>Only while you are actively dictating a voice note. Audio goes to your device's speech service for transcription; only the text is saved. See section 06.</td></tr>
+      <tr><td>Microphone <em>(optional)</em></td><td>Only while you are actively dictating a voice note. Audio goes to your device's speech service for transcription, on the phone or over the internet depending on the language; only the text is saved. See section 07.</td></tr>
       <tr><td>Camera <em>(optional)</em></td><td>Only when you choose "Take a photo" to scan text from an image. Processed on-device; never uploaded. Ultra Notes never opens the camera on its own.</td></tr>
       <tr><td>Notifications</td><td>To deliver the reminders you set on your notes. Nothing else is sent to your notification shade.</td></tr>
       <tr><td>Biometrics</td><td>Only to unlock the app when you turn on app lock. Handled by Android; the app never sees your fingerprint or face data.</td></tr>
-      <tr><td>Internet</td><td>Used only by the optional features described above: voice dictation, link previews, and Google Drive backup. Turn those off and the app makes no network requests.</td></tr>
+      <tr><td>Internet</td><td>Used only by the optional features described above: voice dictation (only when the language is not available on your device), link previews, and Google Drive backup. Turn those off and the app makes no network requests.</td></tr>
       <tr><td>Run at startup</td><td>To re-schedule your reminders after the phone restarts, so a reminder set before a reboot still arrives.</td></tr>
     </table>
   </section>

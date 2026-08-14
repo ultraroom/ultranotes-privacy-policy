@@ -177,7 +177,7 @@
   <header class="hero">
     <span class="eyebrow">Privacy Policy</span>
     <h1>Ultra Notes</h1>
-    <p class="meta">Package: <code>com.ultranotes.app</code> &nbsp;·&nbsp; Effective date: 16 July 2026 &nbsp;·&nbsp; Last updated: 13 August 2026</p>
+    <p class="meta">Package: <code>com.ultranotes.app</code> &nbsp;·&nbsp; Effective date: 16 July 2026 &nbsp;·&nbsp; Last updated: 14 August 2026</p>
     <p class="lede">
       Ultra Notes is built around one idea: your notes belong on your device, not on someone else's server.
       This page explains, in plain terms, what stays on your phone, what leaves it and when, and what —
@@ -312,7 +312,7 @@
       <tr><td>What's in it</td><td>The same JSON export used for local backup. Locked notes stay encrypted inside it exactly as they are on your device.</td></tr>
       <tr><td>Who can read it</td><td>Only you, via your own Google account authorization, and Google, as the infrastructure provider storing the file on your behalf. We do not have access to this file.</td></tr>
       <tr><td>Permission requested</td><td>A single, narrow Google scope (<code>drive.appdata</code>) — Ultra Notes never requests access to your other Drive files.</td></tr>
-      <tr><td>Auto-backup</td><td>If you set a schedule (daily/weekly/monthly), a background job uploads a fresh copy at that interval, only while you remain signed in and only over a network connection.</td></tr>
+      <tr><td>Automatic backup</td><td>If you set a schedule (daily/weekly/monthly), or choose to back up when the app opens or closes, a background job uploads a fresh copy at those points &mdash; only while you remain signed in, only over a network connection, and only when something has actually changed since the last upload. These are additional moments at which the same backup is sent; they do not change what the backup contains or where it goes.</td></tr>
     </table>
     <p>You can disconnect this at any time from your
       <a class="link" href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Google Account permissions page</a>,
@@ -383,6 +383,11 @@
       nothing about them is sent anywhere. The notification shows the note's title so you know which
       note it refers to. Ultra Notes also re-schedules pending reminders after your phone restarts,
       which is the only reason it asks to run at startup.</p>
+    <p>There is one other notification, and it is not about a note: if you use Google Drive backup and
+      access to your Google account is withdrawn, backups stop working. After several days of this,
+      Ultra Notes posts a single notification telling you that backup is paused, so a broken backup
+      isn't discovered only when you need it. It appears once per outage, contains no note content,
+      and is sent by your device &mdash; nothing about it leaves the phone.</p>
   </section>
 
   <section id="biometric">
@@ -459,7 +464,7 @@
       <tr><th>Permission</th><th>Why, and when it's used</th></tr>
       <tr><td>Microphone <em>(optional)</em></td><td>Only while you are actively dictating a voice note. Audio goes to your device's speech service for transcription, on the phone or over the internet depending on the language; only the text is saved. See section 07.</td></tr>
       <tr><td>Camera <em>(optional)</em></td><td>Only when you choose "Take a photo" to scan text from an image. Processed on-device; never uploaded. Ultra Notes never opens the camera on its own.</td></tr>
-      <tr><td>Notifications</td><td>To deliver the reminders you set on your notes. Nothing else is sent to your notification shade.</td></tr>
+      <tr><td>Notifications</td><td>To deliver the reminders you set on your notes, and &mdash; if you use Drive backup and access to your Google account lapses &mdash; a single notice that backup is paused. Nothing else is sent to your notification shade.</td></tr>
       <tr><td>Biometrics</td><td>Only to unlock the app when you turn on app lock. Handled by Android; the app never sees your fingerprint or face data.</td></tr>
       <tr><td>Internet</td><td>Used only by the optional features described above: voice dictation (only when the language is not available on your device), link previews, and Google Drive backup. Turn those off and the app makes no network requests.</td></tr>
       <tr><td>Run at startup</td><td>To re-schedule your reminders after the phone restarts, so a reminder set before a reboot still arrives.</td></tr>

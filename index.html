@@ -177,14 +177,15 @@
   <header class="hero">
     <span class="eyebrow">Privacy Policy</span>
     <h1>Ultra Notes</h1>
-    <p class="meta">Package: <code>com.ultranotes.app</code> &nbsp;·&nbsp; Effective date: 16 July 2026 &nbsp;·&nbsp; Last updated: 14 August 2026</p>
+    <p class="meta">Package: <code>com.ultranotes.app</code> &nbsp;·&nbsp; Effective date: 16 July 2026 &nbsp;·&nbsp; Last updated: 10 December 2026</p>
     <p class="lede">
       Ultra Notes is built around one idea: your notes belong on your device, not on someone else's server.
       This page explains, in plain terms, what stays on your phone, what leaves it and when, and what —
-      if anything — reaches us. Short version: nothing reaches us. One feature, voice dictation, passes
-      audio to your device's own speech service &mdash; on the phone where your device supports the
-      language, over the internet where it does not &mdash; and that is spelled out in full below
-      rather than buried.
+      if anything — reaches us. Short version: nothing reaches us. One feature, voice dictation, can pass
+      audio to your device's own speech service over the internet &mdash; unless you use Ultra Notes'
+      optional offline speech model, in which case dictation in its 15 languages never leaves the phone
+      &mdash; and that is spelled out in full below rather than buried. You choose which engine dictation
+      uses.
     </p>
   </header>
 
@@ -194,6 +195,7 @@
       <li><a href="#summary">Summary</a></li>
       <li><a href="#local-data">Data stored on your device</a></li>
       <li><a href="#locked-notes">Locked notes &amp; encryption</a></li>
+      <li><a href="#restricted-notes">Restricted notes &mdash; a gate, not encryption</a></li>
       <li><a href="#android-backup">Android's own backup</a></li>
       <li><a href="#local-backup">Local backup &amp; restore</a></li>
       <li><a href="#drive-backup">Google Drive backup (optional)</a></li>
@@ -223,10 +225,11 @@
       stored locally on your device in an encrypted-when-locked database. These are the only features
       that ever touch a network:</p>
     <ul>
-      <li><strong>Voice notes and dictation</strong> — audio may be sent to your device's speech recognition
-        service to be transcribed. This is the one feature that is not processed entirely on your device.</li>
+      <li><strong>Voice notes and dictation</strong> — with the system speech service, audio may be sent to it to be transcribed. This is the one feature that is not always processed entirely on your device; the optional offline model removes that for its 15 languages.</li>
+      <li><strong>Offline speech model download</strong> — only if you tap Download in Settings. About 450&nbsp;MB is fetched once from the public sherpa-onnx release on GitHub. GitHub sees the request and your IP address, like any download; nothing from your notes or your voice is sent.</li>
       <li><strong>Link previews</strong> — fetches a thumbnail directly from a website you paste, if enabled.</li>
-      <li><strong>Google Drive backup</strong> — only if you explicitly connect your Google account, storing a copy of your notes in a private folder in your own Drive.</li>
+      <li><strong>Google Drive sync</strong> — only if you explicitly connect your Google account, keeping a copy of your notes in a private folder in your own Drive.</li>
+      <li><strong>Update check</strong> — the app asks Google Play, through the Play Store app on your phone, whether a newer version of Ultra Notes is available. It carries nothing from your notes. See section 16.</li>
     </ul>
     <p>None of these send anything to us. Android's own backup service is also restricted so that it
       carries your settings but never your notes — see section 05. The rest of this page covers each
@@ -242,11 +245,24 @@
       <li>Is not visible to us in any form, aggregated or otherwise.</li>
       <li>Stays on the device until you delete it, back it up yourself, or uninstall the app.</li>
     </ul>
+    <p>Notebooks and which notes belong to them, reminders and their repeat rules, any drawings
+      you make, files you keep in the Files section, Smart Folders and saved searches, and the search
+      index the app builds from your notes and files are stored the same way — on the device, never
+      transmitted.</p>
+    <p>The Tasks board is part of your notes, not a separate service: which list a task is in, its
+      order, priority, due time and any timer are stored with the note itself. Up to three earlier
+      versions of each text note are also kept on the device so you can restore one; they are never
+      uploaded, not even by Google Drive sync, and locked notes keep none.</p>
     <p>Two smaller things are also kept locally and never sent anywhere: any note templates you
       write yourself, and a short technical log used to diagnose problems with dictation. That log
       records only which step the app reached and any error message — never the contents of a note
       and never anything you dictated. It is capped in size and can be cleared by clearing the
       app's data.</p>
+    <p>An optional diagnostic recorder, off unless a person deliberately switches it on, can keep the
+      last few dictations on the phone &mdash; the audio the offline speech model heard and the words it
+      produced &mdash; to find the cause of a dictation fault. It never sends anything. Those recordings
+      leave the phone only if the person taps Export and chooses where to send the file, and can be deleted
+      in the same screen or by clearing the app's data.</p>
   </section>
 
   <section id="locked-notes">
@@ -265,8 +281,38 @@
       alike — the passphrase never leaves your device to make this possible.</p>
   </section>
 
+  <section id="restricted-notes">
+    <h2><span class="num">04</span>Restricted notes &mdash; a gate, not encryption</h2>
+    <p>A note can also be <strong>restricted</strong>, which puts your phone's fingerprint or
+      screen lock in front of it. This is a different thing from a locked note, and the
+      difference is the whole point of having both.</p>
+    <table>
+      <tr><th>Locked (passphrase)</th><th>Restricted (biometric)</th></tr>
+      <tr>
+        <td>Encrypted on your device with AES-256-GCM. Unreadable without the passphrase &mdash;
+          by you, by us, or by anyone holding the backup file.</td>
+        <td><strong>Not encrypted.</strong> The text is stored exactly like any other note and
+          stays readable inside a local or Drive backup, or to anything with access to the app's
+          storage.</td>
+      </tr>
+      <tr>
+        <td>Free plan includes one at a time.</td>
+        <td>Free and unlimited.</td>
+      </tr>
+    </table>
+    <p>A restriction guards the screen, not the data. It stops someone glancing at your phone
+      from opening the note; it does nothing about someone who has your backup file. The app
+      says this in the same plain words at the moment you choose between the two, so the choice
+      is made knowingly rather than assumed from the word &ldquo;restricted&rdquo;.</p>
+    <p>Verification is handled by Android's BiometricPrompt exactly as app lock is (section 11),
+      and is asked for again each time the app returns to the foreground. A restricted note's
+      body is also left out of search results, so its contents cannot be confirmed by typing a
+      word into the search bar &mdash; the title and tags still match, so the note stays
+      findable.</p>
+  </section>
+
   <section id="android-backup">
-    <h2><span class="num">04</span>Android's own backup</h2>
+    <h2><span class="num">05</span>Android's own backup</h2>
     <p>Android backs up app data to your Google account by default. Ultra Notes deliberately
       restricts what that can include.</p>
     <table>
@@ -294,7 +340,7 @@
   </section>
 
   <section id="local-backup">
-    <h2><span class="num">05</span>Local backup &amp; restore</h2>
+    <h2><span class="num">06</span>Local backup &amp; restore</h2>
     <p>You can export your notes to a JSON file and restore from one, using Android's standard file
       picker. You choose exactly where that file is saved — a folder, cloud storage app, USB drive,
       wherever you pick. We have no access to this file and no visibility into whether or where you
@@ -302,43 +348,61 @@
   </section>
 
   <section id="drive-backup">
-    <h2><span class="num">06</span>Google Drive backup (optional)</h2>
-    <p>Ultra Notes can back up your notes to a private, hidden folder in your own Google Drive, called
-      the <em>App Data folder</em>. This feature is entirely optional and only activates when you tap
-      "Back Up to Drive" or turn on scheduled auto-backup in Settings.</p>
+    <h2><span class="num">07</span>Google Drive backup (optional)</h2>
+    <p>Ultra Notes can sync your notes to a private, hidden folder in your own Google Drive, called
+      the <em>App Data folder</em>, so they appear on your other devices. This feature is entirely
+      optional, is part of Pro, and only starts when you connect your Google account under Cloud Sync
+      in Settings.</p>
     <table>
       <tr><th>What happens</th><th>Detail</th></tr>
       <tr><td>Where it's stored</td><td>A folder only Ultra Notes can access. It does not appear in your regular Google Drive file list and counts against your own Drive storage quota, not ours.</td></tr>
-      <tr><td>What's in it</td><td>The same JSON export used for local backup. Locked notes stay encrypted inside it exactly as they are on your device.</td></tr>
+      <tr><td>What's in it</td><td>One file per note, plus the pictures and drawings attached to your notes and your notebooks. Task details travel with their note. Locked notes stay encrypted inside it exactly as they are on your device. Version history is never uploaded.</td></tr>
       <tr><td>Who can read it</td><td>Only you, via your own Google account authorization, and Google, as the infrastructure provider storing the file on your behalf. We do not have access to this file.</td></tr>
       <tr><td>Permission requested</td><td>A single, narrow Google scope (<code>drive.appdata</code>) — Ultra Notes never requests access to your other Drive files.</td></tr>
-      <tr><td>Automatic backup</td><td>If you set a schedule (daily/weekly/monthly), or choose to back up when the app opens or closes, a background job uploads a fresh copy at those points &mdash; only while you remain signed in, only over a network connection, and only when something has actually changed since the last upload. These are additional moments at which the same backup is sent; they do not change what the backup contains or where it goes.</td></tr>
+      <tr><td>When it runs</td><td>Continuously while you stay connected: a change is uploaded shortly after you make it, and changes from your other devices are fetched the same way. Sync Now in Settings runs a pass at once. It needs a network connection and does nothing while you are disconnected.</td></tr>
+      <tr><td>Files</td><td>Copies you keep in the Files section that are 10 MB or smaller are also stored in that private folder, so they appear on your other devices. Files you only link to, and copies larger than 10 MB, are never uploaded. You can turn this off in Settings (Sync Files); by default files upload only on Wi-Fi.</td></tr>
     </table>
     <p>You can disconnect this at any time from your
       <a class="link" href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Google Account permissions page</a>,
-      and you can delete the backup file itself from Drive's storage settings. Google's own handling of
+      and you can delete the stored copy itself from Drive's storage settings. Google's own handling of
       data stored via this API is governed by the
       <a class="link" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</p>
-  </section>
+    <p><strong>Mobile data.</strong> Note text always syncs. Pictures sync on mobile data too by
+      default; turn off &ldquo;Sync images on mobile data&rdquo; to hold them for Wi-Fi. Files wait
+      for Wi-Fi unless you turn on &ldquo;Sync Files on mobile data&rdquo;.</p>
+</section>
 
 
   <section id="voice">
-    <h2><span class="num">07</span>Voice notes &amp; dictation</h2>
+    <h2><span class="num">08</span>Voice notes &amp; dictation</h2>
     <div class="callout">
-      <strong>This is the one feature whose audio can leave your device.</strong> When you dictate,
-      your speech is passed to your device's speech recognition service. Where your device has the
-      language installed locally, that service transcribes on the phone and nothing is sent anywhere.
-      Where it does not, the service sends the audio over the internet to transcribe it. The app tells
-      you which is happening, on screen, while you dictate. If it matters to you, dictate only when it
-      says on device — or don't use dictation at all; every other feature works without a network.
+      <strong>This is the one feature whose audio can leave your device &mdash; unless you install the offline model.</strong>
+      With the offline speech model installed (Settings &rarr; Voice dictation) and a language it supports,
+      your speech is transcribed by the model on your phone, in a separate process of this app, and nothing
+      is sent anywhere. Otherwise your speech is passed to your device's speech recognition service: where your
+      device has the language installed locally that service transcribes on the phone; where it does not, the
+      service sends the audio over the internet. The app tells you which is happening, on screen, while you
+      dictate. If it matters to you, install the offline model or dictate only when it says On device &mdash;
+      or don't use dictation at all; every other feature works without a network.
     </div>
-    <p>Dictation is available from the microphone in a note, or by choosing "Voice note" from the +
-      button. While it is running, the bar above the keyboard reads either
-      <em>Listening (on device)</em> or <em>Listening (online)</em>, and it changes the moment the
-      service switches between them &mdash; including part-way through a recording. You are never
-      dictating without knowing where the audio goes.</p>
+    <p><strong>Choosing the engine.</strong> Settings &rarr; Voice dictation &rarr; Speech engine lets you pick
+      the offline AI model or your phone's speech service. Nothing is chosen for you there: until you pick,
+      the app uses the offline model when it is installed and offers your language, and the phone's service
+      otherwise. A switch inside the dictation panel changes engine part-way through, keeping the words said
+      so far. In India, the phone's service can also be asked for Hindi; the app can open your phone's own
+      screen for downloading its Hindi offline pack, a download made by that service, not by Ultra Notes.</p>
+    <p>Dictation is available from the microphone in a text note, or by choosing "Voice note" from the +
+      button. While it is running, the dictation panel says either <em>On device</em> (nothing leaves
+      your phone) or <em>Online</em> (audio goes to your device's speech service), and it changes the
+      moment the engine switches between them &mdash; including part-way through a recording (for example
+      if the offline engine stops and the system service takes over). You are never dictating without
+      knowing where the audio goes.</p>
     <ul>
-      <li><strong>Who processes it:</strong> your device's speech recognition service — on most
+      <li><strong>Offline model:</strong> NVIDIA Nemotron 3.5 ASR Streaming 0.6B, licensed under the
+        OpenMDW License Agreement v1.1, converted for phones by the sherpa-onnx project. It runs entirely on
+        the phone and is stored in the app's private storage, excluded from backups. Removing it in Settings
+        deletes it.</li>
+      <li><strong>Who processes it otherwise:</strong> your device's speech recognition service — on most
         Android phones this is provided by Google. When it runs on the phone, the audio never leaves
         it. When it runs online, Google's handling of that audio is governed by the
         <a class="link" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>,
@@ -346,28 +410,38 @@
       <li><strong>What we receive:</strong> nothing. The audio goes from your device to that service
         directly; it does not pass through any server of ours.</li>
       <li><strong>What is saved:</strong> only the transcribed text, placed into your note. No audio
-        recording is created, kept, or stored by Ultra Notes at any point.</li>
+        recording is kept by Ultra Notes, with one exception: the optional diagnostic recorder described
+        in section 02, which is off unless deliberately switched on and keeps its recordings on the phone.</li>
       <li><strong>When the microphone is active:</strong> only while you are actively dictating. A
         pause in speech does not end the recording — only you do, by pressing Stop, Done or Cancel,
         or by leaving or backgrounding the app.</li>
     </ul>
     <p>Which languages your device can transcribe on the phone is decided by the device, not by
       Ultra Notes: it depends on which speech models are installed, which varies by manufacturer,
-      Android version and the languages you have added. Ultra Notes does not present an
-      "offline dictation" switch, because it cannot make a language work offline that your device
-      does not support — it reports what is actually happening instead.</p>
-    <p>While you are dictating, Ultra Notes puts the phone into vibrate so that alerts do not
-      interrupt the recording, and requests audio focus so that anything playing pauses. Both are
-      restored as soon as dictation ends. Nothing about this is sent anywhere; it is a local setting
-      change, and it is undone even if the app is closed or stopped mid&#8209;recording.</p>
+      Android version and the languages you have added. The offline model in Settings covers 15 languages;
+      each is labelled Tested or Beta, with the error rate its publisher measured, and a language we have not
+      verified is always labelled Beta. For any other language, or on a phone that cannot run the model
+      (it needs a 64-bit ARM phone with about 4&nbsp;GB of memory), Ultra Notes uses the system service and
+      reports what is actually happening.</p>
+    <p>While you are dictating with the system service, Ultra Notes puts the phone into vibrate so that alerts do not
+      interrupt the recording, and requests audio focus so that anything playing pauses (the offline engine only
+      requests audio focus). Both are
+      restored as soon as dictation ends. The screen is also kept on while you dictate, so the phone does
+      not stop sending the microphone's sound when it would otherwise dim. Nothing about this is sent
+      anywhere; these are local setting changes, undone even if the app is closed or stopped
+      mid&#8209;recording.</p>
   </section>
 
   <section id="scan">
-    <h2><span class="num">08</span>Scanning text from images</h2>
+    <h2><span class="num">09</span>Scanning text from images</h2>
     <p>"Scan text" turns a photo into an editable note. You can take a photo or pick an existing image.</p>
     <ul>
-      <li><strong>Recognition is entirely on-device.</strong> Text is extracted using an offline
-        recognition model bundled inside the app. The image is never uploaded and no network
+      <li><strong>Recognition is entirely on-device.</strong> Text is extracted using offline
+        recognition models that arrive with the app from the Play Store and live in Google Play
+        services on your phone — Latin, Devanagari, Chinese, Japanese and Korean scripts, so a
+        page in Hindi or Marathi reads as readily as one in English. Downloading a model is the
+        only network step, it happens once at install, and it carries nothing about you. Scanning
+        itself never uses a connection. The image is never uploaded and no network
         connection is used or required.</li>
       <li><strong>Photos you take</strong> for scanning are written to the app's private temporary
         storage so they can be processed, and are not added to your gallery.</li>
@@ -378,11 +452,27 @@
   </section>
 
   <section id="reminders">
-    <h2><span class="num">09</span>Reminders &amp; notifications</h2>
+    <h2><span class="num">10</span>Reminders &amp; notifications</h2>
     <p>You can set a reminder on any note. Reminders are scheduled entirely by Android on your device;
       nothing about them is sent anywhere. The notification shows the note's title so you know which
-      note it refers to. Ultra Notes also re-schedules pending reminders after your phone restarts,
-      which is the only reason it asks to run at startup.</p>
+      note it refers to. Ultra Notes also re-schedules pending reminders and task timers after your
+      phone restarts, which is the only reason it asks to run at startup.</p>
+    <p><strong>Tasks.</strong> A task's due time is the note's reminder and works exactly as above. A task
+      timer is an alarm scheduled by Android on your device: when time is up you get a notification with
+      Archive and Keep, and if you turn on the optional heads-up, one more when 10% of the time is left.
+      These notifications show the note's title only, and nothing about a timer leaves the phone.</p>
+    <p>A reminder can repeat &mdash; daily, weekly, monthly or yearly &mdash; and can be paused
+      without being deleted. Repeats are worked out on your device each time one fires; nothing
+      about the schedule leaves the phone.</p>
+    <p>You can choose the notification sound: one of ten tones bundled with the app, one of your
+      phone's own notification sounds, or an audio file you pick. If you pick a file, Ultra Notes
+      keeps permission to read <em>that one file</em> so the sound can play, and grants the system
+      UI permission to read it too &mdash; that component, not the app, is what actually plays a
+      notification sound. No other file is read, and nothing about the choice leaves the
+      device.</p>
+    <p>The scheduled alarm itself carries only the note's id and title. It deliberately carries
+      no part of the note's body, so nothing from inside a note sits in a system-held pending
+      intent for the life of a reminder.</p>
     <p>There is one other notification, and it is not about a note: if you use Google Drive backup and
       access to your Google account is withdrawn, backups stop working. After several days of this,
       Ultra Notes posts a single notification telling you that backup is paused, so a broken backup
@@ -391,14 +481,14 @@
   </section>
 
   <section id="biometric">
-    <h2><span class="num">10</span>Biometric unlock</h2>
+    <h2><span class="num">11</span>Biometric unlock</h2>
     <p>If you enable fingerprint or face unlock for the app, this is handled entirely by Android's own
       BiometricPrompt system. Ultra Notes never receives, sees, or stores your fingerprint or face data
       — your device's operating system verifies your identity and simply tells the app "yes" or "no."</p>
   </section>
 
   <section id="link-preview">
-    <h2><span class="num">11</span>Link previews</h2>
+    <h2><span class="num">12</span>Link previews</h2>
     <p>When rich link previews are enabled (on by default, toggle in Settings) and a note contains a
       web link, Ultra Notes fetches a preview image directly from that website to display it. This means
       the linked website receives a request from your device — revealing that URL and your device's IP
@@ -408,31 +498,36 @@
   </section>
 
   <section id="sharing">
-    <h2><span class="num">12</span>Sharing &amp; exporting notes</h2>
+    <h2><span class="num">13</span>Sharing &amp; exporting notes</h2>
     <p>The share menu hands a note to Android's standard share sheet, so you can send it via whichever
       app you choose — Messages, email, WhatsApp, and so on. You can share a note as plain text or
-      export it as a Markdown file, both free; PDF export is part of Pro. Getting your notes out of
-      the app in a readable form is never something you have to pay for.</p>
+      export it as a Markdown file or a PDF, or print it, all free; on the free plan a PDF or print
+      carries a small &ldquo;Created with Ultra Notes&rdquo; footer, which Pro removes. Getting your notes
+      out of the app in a readable form is never something you have to pay for.</p>
     <p>Exported files are written to the app's private temporary storage and then handed to the app you
       pick, using Android's secure file-sharing mechanism. Nothing is uploaded, and the note content
       goes only to the app or contact you select — never through us.</p>
-  </section>
+</section>
 
 
   <section id="widget">
-    <h2><span class="num">13</span>Home screen widget</h2>
-    <p>Ultra Notes offers two optional home screen widgets: one showing your pinned notes (or your
-      most recent ones), and one showing a single note you choose when you place it. Both read the
-      same local database as the app and send nothing anywhere; the note you pick for the single
-      note widget is remembered on your device only.</p>
+    <h2><span class="num">14</span>Home screen widget</h2>
+    <p>Ultra Notes offers three optional home screen widgets: one showing your pinned notes (or
+      your most recent ones), one showing a single note you choose when you place it, and one
+      showing a checklist whose items you can tick off without opening the app. All three read
+      the same local database as the app and send nothing anywhere; the note you pick for the
+      single-note and checklist widgets is remembered on your device only.</p>
+    <p>The checklist widget is the only widget that writes: ticking an item there updates that
+      note on your device, exactly as ticking it inside the app would. It refuses to act on a
+      locked or restricted note.</p>
     <p>Bear in mind that anything shown on a home screen is visible to anyone who can see your
-      screen. Locked notes never show their contents in either widget — they display only the
-      word "Locked".</p>
+      screen. Locked and restricted notes never show their contents in any widget &mdash; they
+      show their title and the word &ldquo;Locked&rdquo; or &ldquo;Restricted&rdquo;.</p>
   </section>
 
   <section id="trial">
-    <h2><span class="num">14</span>Free trial &amp; the device identifier</h2>
-    <p>Some features can be tried free for a week before they become part of Ultra Notes Pro. So
+    <h2><span class="num">15</span>Free trial &amp; the device identifier</h2>
+    <p>Some features can be tried free for 3 days before they become part of Ultra Notes Pro. So
       that a trial can't simply be restarted by reinstalling the app, the app records when the
       trial began together with a device identifier.</p>
     <table>
@@ -447,32 +542,40 @@
   </section>
 
   <section id="purchases">
-    <h2><span class="num">15</span>Ultra Notes Pro purchases</h2>
-    <p>Ultra Notes Pro is a one-time purchase handled entirely by Google Play Billing. We never see or
-      receive your payment details — no card numbers, no billing address, nothing. Google processes the
-      payment and simply tells the app whether the purchase is active, which the app stores locally so
-      your Pro features work offline.</p>
+    <h2><span class="num">16</span>Ultra Notes Pro purchases</h2>
+    <p>Ultra Notes Pro is a monthly or yearly subscription. Every Pro purchase is handled entirely by
+      Google Play Billing. We never see or receive your payment details — no card numbers, no billing
+      address, nothing. Google processes the payment and simply tells the app whether Pro is active,
+      which the app stores locally so your Pro features work offline. A subscription renews until you
+      cancel it in Google Play, and a lapsed one stops unlocking Pro the next time the app can reach
+      Google Play.</p>
     <p>Google's handling of purchase data is governed by the
       <a class="link" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.
-      Purchases are tied to your Google account, so restoring them on a new device requires nothing
-      from us.</p>
+      Your subscription is tied to your Google account, so restoring it on a new device
+      requires nothing from us.</p>
+    <p><strong>Update check.</strong> From time to time when the app starts or you open the About page, Ultra Notes
+      asks Google Play, through the Play Store app on your phone, whether a newer version is available,
+      using Google's In-App Updates service. The question is about this app's version only; nothing from
+      your notes is part of it. If you choose to update, Google Play downloads and installs it. A copy of
+      the app that did not come from Google Play is not offered updates this way.</p>
   </section>
 
   <section id="permissions">
-    <h2><span class="num">16</span>Permissions we request</h2>
+    <h2><span class="num">17</span>Permissions we request</h2>
     <table>
       <tr><th>Permission</th><th>Why, and when it's used</th></tr>
-      <tr><td>Microphone <em>(optional)</em></td><td>Only while you are actively dictating a voice note. Audio goes to your device's speech service for transcription, on the phone or over the internet depending on the language; only the text is saved. See section 07.</td></tr>
+      <tr><td>Microphone <em>(optional)</em></td><td>Only while you are actively dictating a voice note. Audio is transcribed by the offline model on the phone when it is installed, otherwise by your device's speech service, on the phone or over the internet depending on the language; only the text is saved. See section 08.</td></tr>
       <tr><td>Camera <em>(optional)</em></td><td>Only when you choose "Take a photo" to scan text from an image. Processed on-device; never uploaded. Ultra Notes never opens the camera on its own.</td></tr>
-      <tr><td>Notifications</td><td>To deliver the reminders you set on your notes, and &mdash; if you use Drive backup and access to your Google account lapses &mdash; a single notice that backup is paused. Nothing else is sent to your notification shade.</td></tr>
-      <tr><td>Biometrics</td><td>Only to unlock the app when you turn on app lock. Handled by Android; the app never sees your fingerprint or face data.</td></tr>
-      <tr><td>Internet</td><td>Used only by the optional features described above: voice dictation (only when the language is not available on your device), link previews, and Google Drive backup. Turn those off and the app makes no network requests.</td></tr>
-      <tr><td>Run at startup</td><td>To re-schedule your reminders after the phone restarts, so a reminder set before a reboot still arrives.</td></tr>
+      <tr><td>Notifications</td><td>To deliver the reminders you set on your notes, task due times and task timers, and &mdash; if you use Drive sync and access to your Google account lapses &mdash; a single notice that backup is paused. Nothing else is sent to your notification shade.</td></tr>
+      <tr><td>Biometrics</td><td>To unlock the app when you turn on app lock, and to open restricted notes. Handled by Android; the app never sees your fingerprint or face data.</td></tr>
+      <tr><td>Internet</td><td>Used only by the features described above: voice dictation through your phone's speech service when it has to work online, the one-time offline model download, link previews, Google Drive sync, and the update check with Google Play. Apart from the update check, turn those off and the app makes no network requests.</td></tr>
+      <tr><td>Files (optional)</td><td>Only when you pick an audio file as a reminder sound, choose where a local backup is written, or add or open a document in the Files section. Ultra Notes opens the file you chose and nothing else; it never browses your storage.</td></tr>
+      <tr><td>Run at startup</td><td>To re-schedule your reminders and task timers after the phone restarts, so one set before a reboot still arrives.</td></tr>
     </table>
   </section>
 
   <section id="data-safety">
-    <h2><span class="num">17</span>Google Play Data Safety summary</h2>
+    <h2><span class="num">18</span>Google Play Data Safety summary</h2>
     <p>Google Play asks every app to declare what it collects and shares. This section states, in
       the same terms Play uses, what Ultra Notes declares and why — so the label on the store
       listing and this page say the same thing.</p>
@@ -491,7 +594,7 @@
           it and generally does so over the internet. It is used only to produce the text you asked
           for, is processed as it happens rather than stored by us, and no recording is created or
           kept by Ultra Notes. Nothing is dictated unless you start dictation yourself, and the app
-          says so on screen every time. See section 07.</td>
+          says so on screen every time. With the offline model, nothing is shared. See section 08.</td>
       </tr>
       <tr>
         <td>Device or other identifiers</td>
@@ -499,22 +602,22 @@
           <code>ANDROID_ID</code> so a free trial can't be restarted by reinstalling. It stays in
           the app's own settings, is never transmitted, and is not shared with anyone — so there is
           nothing to "collect" in Play's sense. Advertising IDs, hardware serials, phone numbers,
-          and your Google account are deliberately never read. See section 14.</td>
+          and your Google account are deliberately never read. See section 15.</td>
       </tr>
       <tr>
         <td>Purchases</td>
         <td>Handled entirely by Google Play Billing. We never see or receive payment details.
-          See section 15.</td>
+          See section 16.</td>
       </tr>
       <tr>
         <td>Data encrypted in transit</td>
-        <td>Yes, for the optional features that use a network: Google Drive backup, link previews,
-          and dictation all use the platform's own secured connections.</td>
+        <td>Yes, for every feature that uses a network: Google Drive sync, link previews, online
+          dictation, the speech model download and the update check all use secured connections.</td>
       </tr>
       <tr>
         <td>You can request deletion</td>
         <td>There is nothing held by us to delete. Everything lives on your device or in your own
-          Google Drive, and section 20 explains how to remove each part.</td>
+          Google Drive, and section 21 explains how to remove each part.</td>
       </tr>
     </table>
     <div class="callout">
@@ -525,30 +628,30 @@
   </section>
 
   <section id="not-collected">
-    <h2><span class="num">18</span>What we don't do</h2>
+    <h2><span class="num">19</span>What we don't do</h2>
     <ul>
       <li>No account or sign-up is required to use the app.</li>
       <li>No advertising or ad networks.</li>
       <li>No analytics or usage-tracking SDKs.</li>
       <li>No crash-reporting services that transmit device or usage data off-device.</li>
-      <li>No audio recordings are created or kept, even when you dictate.</li>
+      <li>No audio recordings are kept when you dictate, unless you deliberately switch on the diagnostic recorder in section 02, which keeps them on the phone.</li>
       <li>No images are uploaded when you scan text — recognition happens on your device.</li>
       <li>We do not sell or share your data with advertisers or data brokers, because we don't collect it in the first place.</li>
     </ul>
   </section>
 
   <section id="children">
-    <h2><span class="num">19</span>Children's privacy</h2>
+    <h2><span class="num">20</span>Children's privacy</h2>
     <p>Ultra Notes is not directed at children under 13, and we do not knowingly collect personal
       information from children. Since the app itself collects nothing from any user, this applies
       equally across all ages.</p>
   </section>
 
   <section id="your-choices">
-    <h2><span class="num">20</span>Your choices &amp; data deletion</h2>
+    <h2><span class="num">21</span>Your choices &amp; data deletion</h2>
     <ul>
       <li><strong>Delete everything locally:</strong> uninstall the app, or clear individual notes from within it.</li>
-      <li><strong>Delete your Drive backup:</strong> remove the backup file from Google Drive's storage management, or revoke Ultra Notes' access from your Google Account permissions page.</li>
+      <li><strong>Delete your Drive copy:</strong> remove the backup file from Google Drive's storage management, or revoke Ultra Notes' access from your Google Account permissions page.</li>
       <li><strong>Delete a local backup file:</strong> it's a plain file you saved yourself — delete it the same way you'd delete any file on your device or cloud storage.</li>
       <li><strong>Delete exported files:</strong> Markdown and PDF exports are ordinary files wherever you sent or saved them; delete them as you would any other file.</li>
       <li><strong>Delete templates or the diagnostic log:</strong> delete individual templates from the Templates screen; clearing the app's data removes the log along with everything else stored locally.</li>
@@ -559,13 +662,13 @@
   </section>
 
   <section id="changes">
-    <h2><span class="num">21</span>Changes to this policy</h2>
+    <h2><span class="num">22</span>Changes to this policy</h2>
     <p>If this policy changes, the "Last updated" date at the top of this page will change accordingly.
       Material changes affecting how any data is handled will also be noted in the app's release notes.</p>
   </section>
 
   <section id="contact">
-    <h2><span class="num">22</span>Contact us</h2>
+    <h2><span class="num">23</span>Contact us</h2>
     <p>Questions about this policy or how Ultra Notes handles data can be sent to:</p>
     <p><a class="link" href="mailto:ultraroomdevs@gmail.com">[email protected]</a></p>
   </section>

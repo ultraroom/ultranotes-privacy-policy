@@ -177,7 +177,7 @@
   <header class="hero">
     <span class="eyebrow">Privacy Policy</span>
     <h1>Ultra Notes</h1>
-    <p class="meta">Package: <code>com.ultranotes.app</code> &nbsp;·&nbsp; Effective date: 16 July 2026 &nbsp;·&nbsp; Last updated: 10 December 2026</p>
+    <p class="meta">Package: <code>com.ultranotes.app</code> &nbsp;·&nbsp; Effective date: 16 July 2026 &nbsp;·&nbsp; Last updated: 20 December 2026</p>
     <p class="lede">
       Ultra Notes is built around one idea: your notes belong on your device, not on someone else's server.
       This page explains, in plain terms, what stays on your phone, what leaves it and when, and what —
@@ -220,13 +220,14 @@
 
   <section id="summary">
     <h2><span class="num">01</span>Summary</h2>
-    <p>Ultra Notes does not require an account, does not run ads, does not use analytics or tracking
+    <p>Ultra Notes does not require an account, does not run ads, does not add analytics or tracking
       SDKs, and does not have a server of ours that your notes pass through. Everything you write is
       stored locally on your device in an encrypted-when-locked database. These are the only features
       that ever touch a network:</p>
     <ul>
       <li><strong>Voice notes and dictation</strong> — with the system speech service, audio may be sent to it to be transcribed. This is the one feature that is not always processed entirely on your device; the optional offline model removes that for its 15 languages.</li>
       <li><strong>Offline speech model download</strong> — only if you tap Download in Settings. About 450&nbsp;MB is fetched once from the public sherpa-onnx release on GitHub. GitHub sees the request and your IP address, like any download; nothing from your notes or your voice is sent.</li>
+      <li><strong>Scan text and Convert to text</strong> — reading happens on your phone. Google's ML Kit downloads a handwriting language when you ask for it, and sends Google technical diagnostics, never your images, handwriting or text. See section 09.</li>
       <li><strong>Link previews</strong> — fetches a thumbnail directly from a website you paste, if enabled.</li>
       <li><strong>Google Drive sync</strong> — only if you explicitly connect your Google account, keeping a copy of your notes in a private folder in your own Drive.</li>
       <li><strong>Update check</strong> — the app asks Google Play, through the Play Store app on your phone, whether a newer version of Ultra Notes is available. It carries nothing from your notes. See section 16.</li>
@@ -253,6 +254,8 @@
       order, priority, due time and any timer are stored with the note itself. Up to three earlier
       versions of each text note are also kept on the device so you can restore one; they are never
       uploaded, not even by Google Drive sync, and locked notes keep none.</p>
+    <p>The built-in templates are chosen on the phone from its country setting, so a list holds the
+      everyday items people there use; nothing about that choice is sent anywhere.</p>
     <p>Two smaller things are also kept locally and never sent anywhere: any note templates you
       write yourself, and a short technical log used to diagnose problems with dictation. That log
       records only which step the app reached and any error message — never the contents of a note
@@ -267,18 +270,27 @@
 
   <section id="locked-notes">
     <h2><span class="num">03</span>Locked notes &amp; encryption</h2>
-    <p>When you lock a note, its text is encrypted on your device using AES-256-GCM, with the encryption
-      key derived from the passphrase you set (via PBKDF2, 150,000 iterations).</p>
+    <p>When you lock a note, its text and pictures are encrypted on your device using AES-256-GCM, under
+      the key of your <strong>vault</strong>. The vault's key is a random key made on your phone when you set
+      the vault up. It is stored only in encrypted form: once under your vault password (strengthened with
+      Argon2id), once under a recovery code shown to you a single time, and, if you turn on fingerprint
+      unlock, once under a key held in your phone's secure hardware that works only after your fingerprint
+      and never leaves the phone.</p>
     <div class="callout">
-      <strong>Your passphrase is never stored anywhere</strong>, not on your device and not by us.
-      If you forget it, the note's content cannot be recovered by you, by us, or by anyone else.
+      <strong>Your vault password and recovery code are never stored anywhere</strong>, not on your device and
+      not by us. With either one you can open your locked notes; without both, nobody can &mdash; not you, not
+      us, not anyone else.
     </div>
+    <p>So that a note locked on one phone opens on your others, the encrypted vault record (which holds no
+      readable key) travels with your Google Drive sync and inside local backup files. Notes locked before the
+      vault existed keep their own passphrase (PBKDF2, 150,000 iterations), which is likewise never stored, until
+      you move them into the vault; moving re-encrypts them on your phone under the vault key.</p>
     <p>While a locked note is open on screen, Ultra Notes asks Android to block screenshots and
       screen recording, and to keep the note out of the app-switcher preview. This applies to
       every locked note, on the free plan as well as Pro. The note also re-locks whenever the app
       stops being the app in front, so its text is not left readable in the task switcher.</p>
     <p>Locked notes remain encrypted in local storage, in local backup files, and in Google Drive backups
-      alike — the passphrase never leaves your device to make this possible.</p>
+      alike — neither your vault password nor any readable key ever leaves your device to make this possible.</p>
   </section>
 
   <section id="restricted-notes">
@@ -287,16 +299,16 @@
       screen lock in front of it. This is a different thing from a locked note, and the
       difference is the whole point of having both.</p>
     <table>
-      <tr><th>Locked (passphrase)</th><th>Restricted (biometric)</th></tr>
+      <tr><th>Locked (vault)</th><th>Restricted (biometric)</th></tr>
       <tr>
-        <td>Encrypted on your device with AES-256-GCM. Unreadable without the passphrase &mdash;
+        <td>Encrypted on your device with AES-256-GCM. Unreadable without your vault &mdash;
           by you, by us, or by anyone holding the backup file.</td>
         <td><strong>Not encrypted.</strong> The text is stored exactly like any other note and
-          stays readable inside a local or Drive backup, or to anything with access to the app's
-          storage.</td>
+          stays readable inside a readable copy, an unencrypted Drive copy, or to anything with
+          access to the app's storage.</td>
       </tr>
       <tr>
-        <td>Free plan includes one at a time.</td>
+        <td>Free plan includes three at a time.</td>
         <td>Free and unlimited.</td>
       </tr>
     </table>
@@ -341,25 +353,36 @@
 
   <section id="local-backup">
     <h2><span class="num">06</span>Local backup &amp; restore</h2>
-    <p>You can export your notes to a JSON file and restore from one, using Android's standard file
-      picker. You choose exactly where that file is saved — a folder, cloud storage app, USB drive,
-      wherever you pick. We have no access to this file and no visibility into whether or where you
+    <p>You can save your notes to a backup file and restore from one. Backups are saved on your phone in
+      Downloads/Backup/UltraNotes (on Android 8 and 9, wherever you choose in the file picker); from there
+      you can copy them anywhere you like. We have no access to this file and no visibility into whether you
       created one.</p>
+    <p><strong>Backups are encrypted.</strong> Since version 1.23.0 a backup file (<code>.unbackup</code>) is
+      encrypted on your phone with AES-256-GCM under a key from your vault, so anyone who finds the file cannot
+      read it. Restoring it needs your vault password or your recovery code; if both are lost, the backup can
+      never be opened. If you have no vault yet, the first backup sets one up.</p>
+    <p><strong>Readable copy.</strong> To move your notes to another app you can also save an unencrypted copy
+      (plain JSON, or a ZIP archive when there are pictures). It asks for your vault password and warns you
+      first; locked notes stay encrypted inside it. Older backups made before 1.23.0 still restore.</p>
+    <p><strong>Importing from other apps.</strong> When you import notes from Google Keep, Samsung Notes,
+      Simplenote, Evernote, Joplin (its .jex export), Obsidian, Notion or Markdown files, the files you pick are read
+      on your phone and turned into notes there. Nothing is uploaded, and the unpacked copy is deleted as soon as the import finishes.</p>
   </section>
 
   <section id="drive-backup">
     <h2><span class="num">07</span>Google Drive backup (optional)</h2>
     <p>Ultra Notes can sync your notes to a private, hidden folder in your own Google Drive, called
       the <em>App Data folder</em>, so they appear on your other devices. This feature is entirely
-      optional, is part of Pro, and only starts when you connect your Google account under Cloud Sync
-      in Settings.</p>
+      optional, is part of Pro, and only starts when you connect your Google account in Settings &gt;
+      Backup &amp; sync.</p>
     <table>
       <tr><th>What happens</th><th>Detail</th></tr>
       <tr><td>Where it's stored</td><td>A folder only Ultra Notes can access. It does not appear in your regular Google Drive file list and counts against your own Drive storage quota, not ours.</td></tr>
       <tr><td>What's in it</td><td>One file per note, plus the pictures and drawings attached to your notes and your notebooks. Task details travel with their note. Locked notes stay encrypted inside it exactly as they are on your device. Version history is never uploaded.</td></tr>
-      <tr><td>Who can read it</td><td>Only you, via your own Google account authorization, and Google, as the infrastructure provider storing the file on your behalf. We do not have access to this file.</td></tr>
+      <tr><td>Who can read it</td><td>Only you, via your own Google account authorization, and Google, as the infrastructure provider storing the file on your behalf. We do not have access to this file. With encrypted Drive sync on (below), Google stores only data it cannot read.</td></tr>
+      <tr><td>Encrypted Drive sync (optional, Pro)</td><td>Turn on &ldquo;Encrypt Drive sync&rdquo; and every note, title, tag, picture, drawing, notebook and file is encrypted on your phone with AES-256-GCM, under a key derived from your vault, before it is uploaded. Only your phones with your vault can open it. Two small files stay readable because a phone needs them before it has a key: the encrypted vault record (which holds no readable key) and a marker saying whether encryption is on. File names, sizes and times remain visible to Google. Each phone keeps its copy of the key protected by Android's Keystore, so background sync works while the vault is locked. You can turn encryption off again with your vault password; the Drive copy is then rewritten without encryption.</td></tr>
       <tr><td>Permission requested</td><td>A single, narrow Google scope (<code>drive.appdata</code>) — Ultra Notes never requests access to your other Drive files.</td></tr>
-      <tr><td>When it runs</td><td>Continuously while you stay connected: a change is uploaded shortly after you make it, and changes from your other devices are fetched the same way. Sync Now in Settings runs a pass at once. It needs a network connection and does nothing while you are disconnected.</td></tr>
+      <tr><td>When it runs</td><td>Continuously while you stay connected: a change is uploaded shortly after you make it, and changes from your other devices are fetched the same way. Sync Now in Settings runs a pass at once and carries on in the background, with a progress notification, if you leave Settings or the app. It needs a network connection and does nothing while you are disconnected.</td></tr>
       <tr><td>Files</td><td>Copies you keep in the Files section that are 10 MB or smaller are also stored in that private folder, so they appear on your other devices. Files you only link to, and copies larger than 10 MB, are never uploaded. You can turn this off in Settings (Sync Files); by default files upload only on Wi-Fi.</td></tr>
     </table>
     <p>You can disconnect this at any time from your
@@ -440,15 +463,22 @@
         recognition models that arrive with the app from the Play Store and live in Google Play
         services on your phone — Latin, Devanagari, Chinese, Japanese and Korean scripts, so a
         page in Hindi or Marathi reads as readily as one in English. Downloading a model is the
-        only network step, it happens once at install, and it carries nothing about you. Scanning
-        itself never uses a connection. The image is never uploaded and no network
-        connection is used or required.</li>
+        only network step scanning needs, and it happens once at install. The image and the text
+        in it are never uploaded.</li>
       <li><strong>Photos you take</strong> for scanning are written to the app's private temporary
         storage so they can be processed, and are not added to your gallery.</li>
       <li><strong>Choosing an existing image</strong> uses Android's system photo picker, so the app
         only ever receives the single image you select — it has no access to the rest of your photos.</li>
       <li>Only the recognised text is saved into your note. The image itself is not stored in the note.</li>
     </ul>
+    <p><strong>Handwriting in drawings.</strong> "Convert to text" reads the pen strokes of a drawing on your
+      phone. The first time you use a language, its model (about 20&nbsp;MB) is downloaded from Google, only
+      when you tap Download. Your strokes and the text read from them are never uploaded.</p>
+    <p><strong>Google ML Kit.</strong> Both features use Google's ML Kit. ML Kit does not send Google your images,
+      handwriting or text, but it does send Google technical information for diagnostics and usage analytics: phone
+      model and Android version, this app's name and version, an identifier for this installation, speed and error
+      codes, the size of what was read, and the handwriting languages set up. It is encrypted on the way, and we don't receive it.
+      See <a href="https://developers.google.com/ml-kit/android-data-disclosure">Google's ML Kit data disclosure</a>.</p>
   </section>
 
   <section id="reminders">
@@ -517,9 +547,10 @@
       showing a checklist whose items you can tick off without opening the app. All three read
       the same local database as the app and send nothing anywhere; the note you pick for the
       single-note and checklist widgets is remembered on your device only.</p>
-    <p>The checklist widget is the only widget that writes: ticking an item there updates that
-      note on your device, exactly as ticking it inside the app would. It refuses to act on a
-      locked or restricted note.</p>
+    <p>The checklist widget is the only widget that writes: ticking an item, adding one with its +
+      button, or clearing the ticked ones updates that note on your device, exactly as doing it inside
+      the app would. Items you add are typed into a small box of Ultra Notes' own over your home screen,
+      not into the launcher. It refuses to act on a locked or restricted note.</p>
     <p>Bear in mind that anything shown on a home screen is visible to anyone who can see your
       screen. Locked and restricted notes never show their contents in any widget &mdash; they
       show their title and the word &ldquo;Locked&rdquo; or &ldquo;Restricted&rdquo;.</p>
@@ -566,7 +597,7 @@
       <tr><th>Permission</th><th>Why, and when it's used</th></tr>
       <tr><td>Microphone <em>(optional)</em></td><td>Only while you are actively dictating a voice note. Audio is transcribed by the offline model on the phone when it is installed, otherwise by your device's speech service, on the phone or over the internet depending on the language; only the text is saved. See section 08.</td></tr>
       <tr><td>Camera <em>(optional)</em></td><td>Only when you choose "Take a photo" to scan text from an image. Processed on-device; never uploaded. Ultra Notes never opens the camera on its own.</td></tr>
-      <tr><td>Notifications</td><td>To deliver the reminders you set on your notes, task due times and task timers, and &mdash; if you use Drive sync and access to your Google account lapses &mdash; a single notice that backup is paused. Nothing else is sent to your notification shade.</td></tr>
+      <tr><td>Notifications</td><td>To deliver the reminders you set on your notes, task due times and task timers, and &mdash; if you use Drive sync and access to your Google account lapses &mdash; a single notice that backup is paused; while a sync you started is running, its progress, and a short notice if it could not finish. Nothing else is sent to your notification shade.</td></tr>
       <tr><td>Biometrics</td><td>To unlock the app when you turn on app lock, and to open restricted notes. Handled by Android; the app never sees your fingerprint or face data.</td></tr>
       <tr><td>Internet</td><td>Used only by the features described above: voice dictation through your phone's speech service when it has to work online, the one-time offline model download, link previews, Google Drive sync, and the update check with Google Play. Apart from the update check, turn those off and the app makes no network requests.</td></tr>
       <tr><td>Files (optional)</td><td>Only when you pick an audio file as a reminder sound, choose where a local backup is written, or add or open a document in the Files section. Ultra Notes opens the file you chose and nothing else; it never browses your storage.</td></tr>
@@ -597,6 +628,12 @@
           says so on screen every time. With the offline model, nothing is shared. See section 08.</td>
       </tr>
       <tr>
+        <td>Diagnostics collected by Google ML Kit</td>
+        <td><strong>Technical information only.</strong> When you scan text or convert handwriting, Google's
+          ML Kit sends Google device and app information, an identifier for this installation and performance
+          data. Never your images, handwriting or text. See section 09.</td>
+      </tr>
+      <tr>
         <td>Device or other identifiers</td>
         <td><strong>Read on-device, never collected.</strong> The app reads Android's
           <code>ANDROID_ID</code> so a free trial can't be restarted by reinstalling. It stays in
@@ -612,7 +649,7 @@
       <tr>
         <td>Data encrypted in transit</td>
         <td>Yes, for every feature that uses a network: Google Drive sync, link previews, online
-          dictation, the speech model download and the update check all use secured connections.</td>
+          dictation, ML Kit, the speech and handwriting model downloads and the update check all use secured connections.</td>
       </tr>
       <tr>
         <td>You can request deletion</td>
@@ -632,8 +669,8 @@
     <ul>
       <li>No account or sign-up is required to use the app.</li>
       <li>No advertising or ad networks.</li>
-      <li>No analytics or usage-tracking SDKs.</li>
-      <li>No crash-reporting services that transmit device or usage data off-device.</li>
+      <li>We add no analytics or usage-tracking SDKs. Google's ML Kit, which reads scanned text and handwriting, sends Google its own technical diagnostics (section 09).</li>
+      <li>We use no crash-reporting services.</li>
       <li>No audio recordings are kept when you dictate, unless you deliberately switch on the diagnostic recorder in section 02, which keeps them on the phone.</li>
       <li>No images are uploaded when you scan text — recognition happens on your device.</li>
       <li>We do not sell or share your data with advertisers or data brokers, because we don't collect it in the first place.</li>
@@ -652,7 +689,7 @@
     <ul>
       <li><strong>Delete everything locally:</strong> uninstall the app, or clear individual notes from within it.</li>
       <li><strong>Delete your Drive copy:</strong> remove the backup file from Google Drive's storage management, or revoke Ultra Notes' access from your Google Account permissions page.</li>
-      <li><strong>Delete a local backup file:</strong> it's a plain file you saved yourself — delete it the same way you'd delete any file on your device or cloud storage.</li>
+      <li><strong>Delete a local backup file:</strong> it's a file you saved yourself — delete it the same way you'd delete any file on your device or cloud storage. Delete any readable copy as soon as you no longer need it.</li>
       <li><strong>Delete exported files:</strong> Markdown and PDF exports are ordinary files wherever you sent or saved them; delete them as you would any other file.</li>
       <li><strong>Delete templates or the diagnostic log:</strong> delete individual templates from the Templates screen; clearing the app's data removes the log along with everything else stored locally.</li>
       <li><strong>Revoke a permission:</strong> microphone and camera access can be withdrawn at any time in Android's app settings. Dictation and scanning stop working; nothing else is affected.</li>
